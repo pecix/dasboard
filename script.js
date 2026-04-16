@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchWeather();
     initToDo();
     fetchNews();
+    renderStockWidget();
 });
 
 // --- THEME TOGGLE ---
@@ -24,6 +25,7 @@ function initThemeToggle() {
         htmlEl.setAttribute('data-bs-theme', newTheme);
         localStorage.setItem('theme', newTheme);
         updateThemeIcon(newTheme);
+        renderStockWidget();
     });
 
     function updateThemeIcon(theme) {
@@ -320,4 +322,69 @@ function initToDo() {
 
     // Initial load
     loadTasks();
+}
+
+// --- STOCK WIDGET ---
+function renderStockWidget() {
+    const container = document.getElementById('stockWidgetContainer');
+    if (!container) return;
+    
+    // Clear previous widget
+    container.innerHTML = '';
+    
+    const theme = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? 'dark' : 'light';
+    
+    const iframe = document.createElement('iframe');
+    iframe.style.width = "100%";
+    iframe.style.height = "440px";
+    iframe.style.border = "none";
+    
+    const config = {
+      "colorTheme": theme,
+      "dateRange": "12M",
+      "showChart": false,
+      "locale": "pl",
+      "largeChartUrl": "",
+      "isTransparent": false,
+      "showSymbolLogo": true,
+      "showFloatingTooltip": true,
+      "width": "100%",
+      "height": "440",
+      "tabs": [
+        {
+          "title": "US Tech",
+          "symbols": [
+            {"s": "NASDAQ:AAPL", "d": "Apple"},
+            {"s": "NASDAQ:MSFT", "d": "Microsoft"},
+            {"s": "NASDAQ:GOOGL", "d": "Alphabet"},
+            {"s": "NASDAQ:AMZN", "d": "Amazon"},
+            {"s": "NASDAQ:NVDA", "d": "Nvidia"},
+            {"s": "NASDAQ:META", "d": "Meta"},
+            {"s": "NASDAQ:TSLA", "d": "Tesla"}
+          ],
+          "originalTitle": "US Tech"
+        }
+      ]
+    };
+
+    // Korzystamy z srcdoc dla pełnego bezpieczeństwa ładowania skryptów oraz wyłączamy przezroczystość 'isTransparent: false', aby narzucić poprawne własne tło motywu TV.
+    const htmlContent = `
+    <!DOCTYPE html>
+    <html>
+      <head>
+        <meta charset="utf-8" />
+        <style>body { margin: 0; padding: 0; overflow: hidden; background-color: ${theme === 'dark' ? '#131722' : '#ffffff'}; }</style>
+      </head>
+      <body>
+        <div class="tradingview-widget-container" style="height:440px;width:100%">
+          <div class="tradingview-widget-container__widget" style="height:100%;width:100%"></div>
+          <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+          ${JSON.stringify(config)}
+          </script>
+        </div>
+      </body>
+    </html>`;
+    
+    iframe.srcdoc = htmlContent;
+    container.appendChild(iframe);
 }
