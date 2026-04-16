@@ -40,11 +40,14 @@ if ($method == 'GET' && $action === 'news') {
 }
 
 // ========== KONFIGURACJA BAZY DANYCH ==========
-// Uzupełnij te dane po umieszczeniu skryptu na finalnym hostingu MySQL
-$host = "localhost";
-$db_name = "dashboard_db";
-$username = "root";
-$password = "";
+$envPath = __DIR__ . '/.env';
+$env = file_exists($envPath) ? parse_ini_file($envPath) : [];
+if (!is_array($env)) $env = [];
+
+$host = $env['DB_HOST'] ?? "localhost";
+$db_name = $env['DB_NAME'] ?? "dashboard_db";
+$username = $env['DB_USER'] ?? "root";
+$password = $env['DB_PASS'] ?? "";
 // ==============================================
 
 try {
